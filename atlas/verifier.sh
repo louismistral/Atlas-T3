@@ -4,7 +4,8 @@
 #   bash atlas/verifier.sh --rapide   marqueurs et tests Atlas seulement
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
-vp=${VP:-vp}; command -v "$vp" >/dev/null || vp="$LOCALAPPDATA/vite-plus/bin/vp.exe"
+# Le vp installé (comme le lanceur) : dans une session lancée par ATLAS T3, le PATH donne celui du checkout principal, d'une autre version.
+vp=${VP:-$LOCALAPPDATA/vite-plus/bin/vp.exe}; [ -x "$vp" ] || vp=vp
 echec=0; ko() { echo "ÉCHEC : $*"; echec=1; }
 
 # 1. Chaque marqueur [Atlas] Ax a sa ligne dans le registre, et chaque ligne « en place » a au moins un marqueur.
@@ -32,8 +33,10 @@ if [ -n "$tests" ]; then "$vp" test run $tests || ko "tests Atlas"; fi
 
 # 4. Types et compilation de l'app de bureau.
 if [ "${1:-}" != "--rapide" ]; then
-  "$vp" run typecheck >/dev/null 2>&1 || ko "typecheck (relancer : vp run typecheck)"
-  "$vp" run build:desktop >/dev/null 2>&1 || ko "compilation (relancer : vp run build:desktop)"
+  # Sorties gardées dans .git pour lire la cause d'un échec.
+  journal=$(git rev-parse --absolute-git-dir)
+  "$vp" run typecheck >"$journal/atlas-typecheck.log" 2>&1 || ko "typecheck (journal : $journal/atlas-typecheck.log)"
+  "$vp" run build:desktop >"$journal/atlas-build-verif.log" 2>&1 || ko "compilation (journal : $journal/atlas-build-verif.log)"
 fi
 
 [ $echec = 0 ] && echo "Vérifications OK." || exit 1

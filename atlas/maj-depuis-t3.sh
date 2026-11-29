@@ -11,7 +11,8 @@ set -euo pipefail
 principal=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
 wt=$(cd "$principal/.." && pwd)/atlas-t3-wt/maj-t3
 branche=atlas/maj-t3
-vp=${VP:-vp}; command -v "$vp" >/dev/null || vp="$LOCALAPPDATA/vite-plus/bin/vp.exe"
+# Le vp installé (comme le lanceur) : dans une session lancée par ATLAS T3, le PATH donne celui du checkout principal, d'une autre version.
+vp=${VP:-$LOCALAPPDATA/vite-plus/bin/vp.exe}; [ -x "$vp" ] || vp=vp
 
 finir() {
   cd "$wt"

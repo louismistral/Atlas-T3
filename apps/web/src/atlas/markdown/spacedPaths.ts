@@ -1,4 +1,4 @@
-// [Atlas] A28 : un chemin Windows avec espaces dans ![](…) ou [](…) n'est ni une image ni un lien pour CommonMark
+// [Atlas] A33 : un chemin Windows avec espaces dans ![](…) ou [](…) n'est ni une image ni un lien pour CommonMark
 // sans chevrons. On les ajoute avant l'analyse (hors blocs de code) ; la suite de T3 gère déjà les chemins Windows.
 // shortcut: pas de parenthèse dans le chemin, pas de titre "…" ; un exemple de syntaxe en code inline serait aussi réécrit.
 

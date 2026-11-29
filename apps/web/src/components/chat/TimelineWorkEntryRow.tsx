@@ -79,8 +79,8 @@ import {
   workEntryRawCommand,
   buildToolCallExpandedBody,
   workEntryIconName,
+  sliceThoughtPreviewSource,
   thoughtPreviewMarkdown,
-  THOUGHT_PREVIEW_SOURCE_MAX_LENGTH,
 } from "./TimelineWorkEntryRow.logic";
 
 export function useThreadReadTarget(entry: TimelineWorkEntry, environmentId: EnvironmentId) {
@@ -216,6 +216,7 @@ export function ReasoningTraceContent({ entries }: { entries: ReadonlyArray<Time
           threadRef={ctx.threadRef ?? undefined}
           skills={ctx.skills}
           isStreaming={isStreaming(entry)}
+          streamingId={entry.id}
           headingLevelOffset={MESSAGE_HEADING_LEVEL}
           onUseArtifactTemplate={ctx.onUseArtifactTemplate}
           onImageExpand={ctx.onImageExpand}
@@ -271,7 +272,7 @@ export function ViewedImagesTimelineRow({
         className="flex min-w-0 max-w-full gap-1.5 overflow-x-auto px-0.5 pb-1 scrollbar-thumb-foreground/18 scrollbar-track-transparent [scrollbar-width:thin] [&::-webkit-scrollbar]:h-2.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-3 [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-foreground/18 [&::-webkit-scrollbar-thumb]:bg-clip-content [&::-webkit-scrollbar-thumb:hover]:bg-foreground/28 [&::-webkit-scrollbar-track]:mx-1 [&::-webkit-scrollbar-track]:bg-transparent"
         data-image-gallery
       >
-        {row.paths.map((path) => {
+        {row.images.map(({ path, pending }) => {
           const image = resolveViewedImageAsset(path, {
             threadId: threadRef.threadId,
             workspaceRoot,
@@ -284,6 +285,7 @@ export function ViewedImagesTimelineRow({
               <ChatMarkdownAssetImage
                 environmentId={threadRef.environmentId}
                 resource={image.resource}
+                pending={pending}
                 alt={image.alt}
                 srcFragment={image.srcFragment}
                 workspaceRoot={workspaceRoot}
@@ -302,7 +304,7 @@ export function ViewedImagesTimelineRow({
       className="flex min-w-0 max-w-full items-start gap-2 overflow-x-auto px-0.5 pb-1 scrollbar-thumb-foreground/18 scrollbar-track-transparent [scrollbar-width:thin] [&::-webkit-scrollbar]:h-2.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-3 [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-foreground/18 [&::-webkit-scrollbar-thumb]:bg-clip-content [&::-webkit-scrollbar-thumb:hover]:bg-foreground/28 [&::-webkit-scrollbar-track]:mx-1 [&::-webkit-scrollbar-track]:bg-transparent"
       data-image-gallery
     >
-      {row.paths.map((path) => {
+      {row.images.map(({ path, pending }) => {
         const image = resolveViewedImageAsset(path, {
           threadId: threadRef.threadId,
           workspaceRoot,
@@ -312,6 +314,7 @@ export function ViewedImagesTimelineRow({
             <ChatMarkdownAssetImage
               environmentId={threadRef.environmentId}
               resource={image.resource}
+              pending={pending}
               alt={image.alt}
               srcFragment={image.srcFragment}
               workspaceRoot={workspaceRoot}
@@ -641,10 +644,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
               {isReasoning && !expanded ? (
                 <ChatMarkdown
                   inline
-                  text={(workEntry.detail ?? previewText).slice(
-                    0,
-                    THOUGHT_PREVIEW_SOURCE_MAX_LENGTH,
-                  )}
+                  text={sliceThoughtPreviewSource(workEntry.detail ?? previewText)}
                   cwd={ctx.markdownCwd}
                   parseRawHtml={false}
                   extensions={

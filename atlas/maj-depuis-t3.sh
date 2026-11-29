@@ -24,7 +24,8 @@ finir() {
   "$vp" i >/dev/null 2>&1 || { echo "vp i a échoué (relancer dans $wt : vp i)"; exit 1; }
   git checkout -q -- pnpm-lock.yaml 2>/dev/null || true
   git add -A
-  git -c core.editor=true commit --no-edit -q || true
+  # T3 contrôle chaque commit (vp staged : format, lint, knip) ; jamais --no-verify.
+  git -c core.editor=true commit --no-edit -q || { echo "Commit refusé par le contrôle de T3 : corriger dans $wt, puis relancer --finir."; exit 1; }
   rm -f "$pending"
   bash atlas/verifier.sh || { echo "Vérifications en échec dans $wt : corriger, ou abandonner (ATLAS.md, « Revenir en arrière »)."; exit 1; }
   echo "Fusion de $cible faite et vérifiée dans $wt. Version suivante : relancer avec son tag ; sinon essai, puis --integrer."

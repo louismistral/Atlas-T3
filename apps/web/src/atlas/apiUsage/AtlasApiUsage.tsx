@@ -1,7 +1,7 @@
 // [Atlas] A32 : quotas d'API externes (Etsy Redline, Etsy File Drawer) dans un petit panneau en bas à
 // droite, à côté de la saisie, affiché et caché avec le panneau des détails de session. Le serveur lit les
 // relevés que les scripts écrivent dans ~/.claude/atlas/api-usage/.
-import { formatDuration } from "@t3tools/shared/usageLimits";
+import { formatDuration } from "@t3tools/shared/usageLimitsCopy";
 import { useEffect, useState } from "react";
 
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../../components/ui/tooltip";

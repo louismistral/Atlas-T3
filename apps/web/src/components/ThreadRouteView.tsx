@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 
 import ChatView from "./ChatView";
 import { AtlasPanes } from "../atlas/panes/AtlasPanes"; // [Atlas] A23
-import { BackgroundThreadContext } from "./chat/backgroundThread";
+import { BackgroundThreadContext, HiddenThreadContext } from "./chat/backgroundThread";
 import { SidebarInset } from "./ui/sidebar";
 import { useComposerDraftStore } from "../composerDraftStore";
 import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
@@ -231,10 +231,12 @@ export function ThreadRouteView({
       inert={background}
     >
       <BackgroundThreadContext value={background}>
-        {/* [Atlas] A23 : zone des sessions divisible façon Blender ; la zone active reçoit cette vue */}
-        <AtlasPanes routeThread={target.kind === "server" ? target.threadRef : null}>
-          {view}
-        </AtlasPanes>
+        <HiddenThreadContext value={background}>
+          {/* [Atlas] A23 : zone des sessions divisible façon Blender ; la zone active reçoit cette vue */}
+          <AtlasPanes routeThread={target.kind === "server" ? target.threadRef : null}>
+            {view}
+          </AtlasPanes>
+        </HiddenThreadContext>
       </BackgroundThreadContext>
       {background ? null : redirect}
     </SidebarInset>

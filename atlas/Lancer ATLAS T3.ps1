@@ -16,14 +16,52 @@ $key = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(
 $old = if (Test-Path $stamp) { Get-Content $stamp -Raw } else { '' }
 
 if ($old.Trim() -ne $key) {
-  cmd /c "`"$vp`" run build:desktop > `"$log`" 2>&1"
+  Add-Type -AssemblyName PresentationFramework
+  # [Atlas] A0 : ne rien installer ni compiler sous une ATLAS T3 ouverte (fichiers verrouillés, app ouverte cassée)
+  $root = (Get-Location).Path
+  if (Get-Process electron -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$root\*" }) {
+    [System.Windows.MessageBox]::Show("ATLAS T3 a changé et doit être recompilé : le fermer, puis relancer le raccourci.", 'ATLAS T3') | Out-Null
+    exit 1
+  }
+  # [Atlas] A0 : nouvelle version de T3 → copie des fichiers de userdata (base des sessions comprise) avant que
+  # la nouvelle version les convertisse ; revenir au code d'avant ne les reconvertit pas. Seule la dernière est gardée.
+  $baseStamp = Join-Path $gitDir 'atlas-base-lancee'
+  $base = (Get-Content 'atlas/base-t3.txt' -Raw).Trim()
+  $oldBase = if (Test-Path $baseStamp) { (Get-Content $baseStamp -Raw).Trim() } else { $base }
+  # Seulement en avançant : après un retour en arrière, la copie gardée est celle à remettre, ne pas l'écraser.
+  git merge-base --is-ancestor $oldBase $base 2>$null
+  if ($oldBase -ne $base -and $LASTEXITCODE -eq 0) {
+    # shortcut: userdata par défaut (~/.t3/userdata), ignore T3CODE_HOME
+    $userdata = Join-Path $HOME '.t3\userdata'
+    $save = Join-Path $HOME '.t3\atlas-avant-maj'
+    Remove-Item $save -Recurse -Force -ErrorAction SilentlyContinue
+    New-Item -ItemType Directory $save | Out-Null
+    Get-ChildItem $userdata -File | Copy-Item -Destination $save
+    Set-Content (Join-Path $save 'version.txt') "T3 $oldBase, copie du $(Get-Date -Format s)"
+  }
+  # [Atlas] A0 : dépendances changées (mise à jour de T3) → réinstaller avant de compiler ; le lockfile reste celui de T3
+  Set-Content $log ''
+  $lockStamp = Join-Path $gitDir 'atlas-install-stamp'
+  $lockKey = (Get-FileHash 'pnpm-lock.yaml').Hash
+  $oldLock = if (Test-Path $lockStamp) { (Get-Content $lockStamp -Raw).Trim() } else { '' }
+  if ($oldLock -ne $lockKey) {
+    cmd /c "`"$vp`" i >> `"$log`" 2>&1"
+    if ($LASTEXITCODE -ne 0) {
+      [System.Windows.MessageBox]::Show("L'installation des dépendances d'ATLAS T3 a échoué.`nJournal : $log", 'ATLAS T3') | Out-Null
+      Start-Process notepad $log
+      exit 1
+    }
+    git checkout -q -- pnpm-lock.yaml
+    Set-Content $lockStamp $lockKey -NoNewline
+  }
+  cmd /c "`"$vp`" run build:desktop >> `"$log`" 2>&1"
   if ($LASTEXITCODE -ne 0) {
-    Add-Type -AssemblyName PresentationFramework
     [System.Windows.MessageBox]::Show("La compilation d'ATLAS T3 a échoué.`nJournal : $log", 'ATLAS T3') | Out-Null
     Start-Process notepad $log
     exit 1
   }
   Set-Content $stamp $key -NoNewline
+  Set-Content $baseStamp $base -NoNewline
 }
 
 # [Atlas] A21 : identifiant propre à ATLAS T3 ; la barre des tâches prend l'icône du raccourci du menu Démarrer qui le porte

@@ -7,7 +7,7 @@ import { expect, it } from "vite-plus/test";
 import { createDesktopRecord, knownCliSessionIds } from "./desktopRecords.ts";
 import { isSkippedHead } from "./t3Born.ts";
 import { atlasImportSettled, atlasRefreshEventIds } from "./importTweaks.ts";
-import { pickProjectFolders } from "./projectFolders.ts";
+import { isLiveHome, pickProjectFolders } from "./projectFolders.ts";
 import { EventId } from "@t3tools/contracts";
 
 it("écarte les sessions nées dans T3 et celles des scripts, garde le Desktop et le terminal", () => {
@@ -104,4 +104,12 @@ it("l'import garde les réglages A8 (récentes actives, mise à jour, projets aj
   expect(importer).toContain("atlasImportSettled(");
   expect(importer).toContain("atlasRefreshEventIds(");
   expect(read("./sessionSync.ts")).toContain("yield* addProjectFolders;");
+});
+
+it("ne synchronise que depuis l'ATLAS T3 de Louis, jamais depuis une version de test", () => {
+  expect(isLiveHome("C:/Users/lloui/.t3", "C:/Users/lloui")).toBe(true);
+  expect(isLiveHome("c:/users/lloui/.t3/", "C:/Users/lloui")).toBe(true);
+  expect(
+    isLiveHome("C:/Users/lloui/Documents/Claude/atlas-t3-wt/maj-t3/.t3", "C:/Users/lloui"),
+  ).toBe(false);
 });

@@ -19,10 +19,12 @@ import * as SqlClient from "effect/sql/SqlClient";
 import * as AgentSessionImporter from "../../project/AgentSessionImporter.ts";
 import * as AgentSessionScanner from "../../project/AgentSessionScanner.ts";
 import * as ProjectService from "../../project/ProjectService.ts";
+import * as ServerConfig from "../../config.ts";
 import { CommandId, ProjectId } from "@t3tools/contracts";
 import { createDesktopRecord, knownCliSessionIds } from "./desktopRecords.ts";
 import {
   humanSessionFolders,
+  isLiveHome,
   pickProjectFolders,
   readAdded,
   writeAdded,
@@ -62,6 +64,7 @@ function findTranscript(sessionId: string): { cwd: string } | null {
 
 export const layer = Layer.effectDiscard(
   Effect.gen(function* () {
+    if (!isLiveHome((yield* ServerConfig.ServerConfig).baseDir, home)) return;
     const scanner = yield* AgentSessionScanner.AgentSessionScanner;
     const importer = yield* AgentSessionImporter.AgentSessionImporter;
     const projects = yield* ProjectService.ProjectService;

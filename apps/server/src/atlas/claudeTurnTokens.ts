@@ -3,14 +3,17 @@
 import type { AtlasTurnTokens } from "@t3tools/contracts";
 
 interface ClaudeUsage {
-  readonly input_tokens: number;
-  readonly cache_creation_input_tokens?: number | null;
-  readonly cache_read_input_tokens?: number | null;
-  readonly cache_creation?: {
-    readonly ephemeral_1h_input_tokens: number;
-    readonly ephemeral_5m_input_tokens: number;
-  } | null;
-  readonly output_tokens: number;
+  readonly input_tokens?: number | null | undefined;
+  readonly cache_creation_input_tokens?: number | null | undefined;
+  readonly cache_read_input_tokens?: number | null | undefined;
+  readonly cache_creation?:
+    | {
+        readonly ephemeral_1h_input_tokens: number;
+        readonly ephemeral_5m_input_tokens: number;
+      }
+    | null
+    | undefined;
+  readonly output_tokens?: number | null | undefined;
 }
 
 // Clé : le contexte du tour en cours ; il disparaît avec le tour.
@@ -32,11 +35,11 @@ export function atlasClaudeTurnTokens(
   for (const call of calls.values()) {
     const written = call.cache_creation_input_tokens ?? 0;
     const write1h = Math.min(written, call.cache_creation?.ephemeral_1h_input_tokens ?? 0);
-    total.uncached += call.input_tokens;
+    total.uncached += call.input_tokens ?? 0;
     total.read += call.cache_read_input_tokens ?? 0;
     total.write1h += write1h;
     total.write5m += written - write1h;
-    total.output += call.output_tokens;
+    total.output += call.output_tokens ?? 0;
   }
   return { atlasTurn: total };
 }

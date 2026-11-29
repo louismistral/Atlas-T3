@@ -296,7 +296,14 @@ function Leaf({ leaf, ctx }: { leaf: LeafPane; ctx: Ctx }) {
             environmentId={leaf.thread.environmentId as EnvironmentId}
             threadId={leaf.thread.threadId as ThreadId}
             routeKind="server"
-            embedded={NO_PARENT_PANEL}
+            // Chaque zone est son propre hôte (T3 0.1.12 demande le fil qui porte le panneau).
+            embedded={{
+              ...NO_PARENT_PANEL,
+              hostRef: {
+                environmentId: leaf.thread.environmentId as EnvironmentId,
+                threadId: leaf.thread.threadId as ThreadId,
+              },
+            }}
           />
         </ComposerHandleContext>
       </BackgroundThreadContext>

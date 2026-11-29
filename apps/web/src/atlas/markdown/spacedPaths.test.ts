@@ -1,8 +1,6 @@
 // [Atlas] A33 : chemins Windows avec espaces rendus en image / lien.
 import { describe, expect, it } from "vite-plus/test";
-import { unified } from "unified";
-import remarkParse from "remark-parse";
-import { CHAT_MARKDOWN_REMARK_PLUGINS } from "@t3tools/shared/markdownPipeline";
+import { wordsHast } from "../../markdown/wordsHast";
 import { resolveMarkdownFileLinkMeta } from "../../markdown-links";
 import { wrapSpacedWindowsPathDestinations as wrap } from "./spacedPaths";
 
@@ -22,10 +20,25 @@ const DRIVE = winPath(
   "planche_cp.png",
 );
 
+// Le moteur Markdown de T3 (wordsHast, depuis 0.1.12) : premier élément du premier paragraphe.
 function firstNode(markdown: string) {
-  const tree = unified().use(remarkParse).use(CHAT_MARKDOWN_REMARK_PLUGINS).parse(wrap(markdown));
-  const node = (tree as any).children[0].children[0];
-  return [node.type, node.url] as const;
+  const tree = wordsHast(wrap(markdown), {
+    math: false,
+    breaks: false,
+    escapeHtml: false,
+    insights: false,
+    extensions: {},
+  });
+  const find = (node: any): any =>
+    node.tagName === "img" || node.tagName === "a" ? node : node.children?.map(find).find(Boolean);
+  const node = find(tree);
+  if (!node) return [null, null] as const;
+  // Une image locale garde son chemin dans data-local-src, un lien devient file:///… ; tous deux encodés.
+  const url = String(node.properties.dataLocalSrc ?? node.properties.src ?? node.properties.href);
+  return [
+    node.tagName === "img" ? "image" : "link",
+    decodeURI(url).replace(/^file:\/\/\//, ""),
+  ] as const;
 }
 
 describe("wrapSpacedWindowsPathDestinations", () => {

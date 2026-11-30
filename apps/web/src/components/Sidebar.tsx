@@ -298,6 +298,9 @@ import {
   useAtlasGroupBy,
   useAtlasSidebar,
 } from "../atlas/sidebar/AtlasSidebar";
+// [Atlas] A34 : projets cachés selon le mode
+import { useAtlasModeFilter } from "../atlas/modes/AtlasModes";
+import { atlasVisibleThreads } from "../atlas/modes/modes";
 
 function sameSidebarProviderEntries(
   left: ReadonlyMap<string, SidebarProviderEntry>,
@@ -843,7 +846,8 @@ function useSidebarLookups() {
   const environments = useEnvironmentIdentities();
   const serverConfigs = useServerConfigs();
   const providerEntriesByEnvironment = useAtomValue(sidebarProviderEntriesAtom);
-  const projectGroups = useSidebarProjectGroups();
+  const atlasMode = useAtlasModeFilter(useSidebarProjectGroups()); // [Atlas] A34 : projets cachés par le mode
+  const projectGroups = atlasMode.groups; // [Atlas] A34
   const environmentLabelById = new Map(
     environments.map((environment) => [environment.environmentId, environment.label] as const),
   );
@@ -878,6 +882,7 @@ function useSidebarLookups() {
     projectDisplayNameByKey,
     projectGroupByScopeKey,
     projectScopeItems,
+    atlasHiddenProjects: atlasMode.hiddenRefs, // [Atlas] A34
   };
 }
 
@@ -951,6 +956,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     projectDisplayNameByKey,
     projectGroupByScopeKey,
     projectScopeItems: lookupProjectScopeItems,
+    atlasHiddenProjects, // [Atlas] A34
   } = useSidebarLookups();
   const delegatedUnderParent = useDelegatedUnderParent();
   const router = useRouter();
@@ -1139,7 +1145,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             ),
           ),
         );
-  const threads = useQuietThreadShells();
+  const threads = atlasVisibleThreads(useQuietThreadShells(), atlasHiddenProjects); // [Atlas] A34 : sessions des projets cachés
   const promotingDraftThreadKeys = usePromotingDraftThreadKeys();
   const listedThreads =
     promotingDraftThreadKeys.length === 0

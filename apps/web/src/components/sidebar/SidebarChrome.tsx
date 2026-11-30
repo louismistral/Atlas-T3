@@ -41,6 +41,8 @@ import { SidebarProviderUpdatePill } from "./SidebarProviderUpdatePill";
 import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUpdatePill";
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { AtlasQuotaFooter } from "../../atlas/quota/AtlasQuotaFooter"; // [Atlas] A3
+// [Atlas] A34 : boutons de mode à côté des flèches
+import { ATLAS_MODE_BUTTONS_WIDTH_CLASS, AtlasModeButtons } from "../../atlas/modes/AtlasModes";
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
@@ -85,6 +87,8 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
               <HistoryNavigationButton direction="forward" onBackdrop={backdropVariant !== null} />
             </div>
           ) : null}
+          {/* [Atlas] A34 : modes normal, Batman, Larp */}
+          <AtlasModeButtons />
         </div>
         {pillLabel ? (
           <div className="ml-1 flex h-7 items-center">
@@ -120,6 +124,8 @@ export function SidebarBrandWidthProbe({
       <div className="ml-[var(--workspace-titlebar-content-left)] flex gap-1">
         <SidebarBrandMark onBackdrop={false} />
         {isElectron ? <div className="w-[calc(2*var(--workspace-titlebar-control-size))]" /> : null}
+        {/* [Atlas] A34 : place des boutons de mode */}
+        <div className={ATLAS_MODE_BUTTONS_WIDTH_CLASS} />
       </div>
     </div>
   );

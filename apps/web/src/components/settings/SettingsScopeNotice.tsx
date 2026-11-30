@@ -23,6 +23,7 @@ import {
 } from "./settingsScopeAxis";
 import { useRenderedSettingsPathname } from "./useRenderedSettingsPathname";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { withAtlasProjectModes } from "../../atlas/modes/AtlasModes"; // [Atlas] A34
 
 interface ScopeChoice {
   label: string;
@@ -125,7 +126,8 @@ export function SettingsScopeNotice({
                 search: {},
               },
             ];
-    return choices.map((choice) => (
+    const rows = choices.map((choice) => (
+      // [Atlas] A34 : renommé, voir plus bas
       <button
         key={JSON.stringify(choice.search)}
         type="button"
@@ -163,6 +165,8 @@ export function SettingsScopeNotice({
         <ChevronRightIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
       </button>
     ));
+    // [Atlas] A34 : interrupteurs de mode à droite de chaque projet
+    return target === "project" ? withAtlasProjectModes(rows, choices) : rows;
   };
   const notice = (
     <div className="space-y-3">

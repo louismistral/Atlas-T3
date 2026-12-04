@@ -29,6 +29,8 @@ const useAtlasMode = () =>
 const useAtlasProjectModes = () =>
   useLocalStorage("atlas:project-modes", NO_OVERRIDES, PROJECT_MODES_SCHEMA);
 
+export const useAtlasBatman = () => useAtlasMode()[0] === "batman";
+
 export function useAtlasModeFilter<
   G extends {
     projectKey: string;

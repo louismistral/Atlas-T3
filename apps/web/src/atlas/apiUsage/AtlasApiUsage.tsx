@@ -10,6 +10,7 @@ import { resolvePrimaryEnvironmentHttpUrl } from "../../environments/primary/tar
 import { useNowMinute } from "../../hooks/useNowMinute";
 import { observeResize } from "../../lib/observeResize";
 import { cn } from "../../lib/utils";
+import { useAtlasBatman } from "../modes/AtlasModes";
 
 interface ApiUsage {
   readonly label: string;
@@ -39,6 +40,8 @@ const GUTTER_PX = 300;
 
 export function AtlasApiUsagePanel({ open }: { readonly open: boolean }) {
   const [besideComposer, setBesideComposer] = useState(true);
+  // A34 : hidden in Batman mode, like the hidden projects.
+  const batman = useAtlasBatman();
   const attach = (anchor: HTMLDivElement | null) => {
     const overlay = anchor?.parentElement;
     const stack = overlay?.querySelector('[data-chat-composer-stack="true"]');
@@ -58,7 +61,7 @@ export function AtlasApiUsagePanel({ open }: { readonly open: boolean }) {
       ref={attach}
       className={cn(
         "pointer-events-none absolute right-3 bottom-[calc(env(safe-area-inset-bottom)+1.25rem)]",
-        (!open || !besideComposer) && "invisible",
+        (!open || !besideComposer || batman) && "invisible",
       )}
     >
       <ApiUsageCard />

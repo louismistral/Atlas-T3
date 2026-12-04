@@ -42,4 +42,5 @@ it("raccordé dans T3", () => {
   expect(read("../../components/settings/SettingsScopeNotice.tsx")).toContain(
     "withAtlasProjectModes(rows, choices)",
   );
+  expect(read("../apiUsage/AtlasApiUsage.tsx")).toContain('|| batman) && "invisible"');
 });

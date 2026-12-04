@@ -10,26 +10,26 @@ const group = (projectKey: string, ...projectIds: string[]) => ({
 });
 
 describe("modes", () => {
-  it("affiche tout en normal et rien en Batman par défaut", () => {
-    expect(atlasProjectShown({}, "p", "normal")).toBe(true);
-    expect(atlasProjectShown({}, "p", "batman")).toBe(false);
-    expect(atlasProjectShown({ p: { normal: false, batman: true } }, "p", "batman")).toBe(true);
-    expect(atlasProjectShown({ p: { normal: false } }, "p", "normal")).toBe(false);
+  it("affiche tout en Batman et rien en normal par défaut", () => {
+    expect(atlasProjectShown({}, "p", "batman")).toBe(true);
+    expect(atlasProjectShown({}, "p", "normal")).toBe(false);
+    expect(atlasProjectShown({ p: { batman: false, normal: true } }, "p", "normal")).toBe(true);
+    expect(atlasProjectShown({ p: { batman: false } }, "p", "batman")).toBe(false);
   });
 
   it("cache les projets et leurs sessions", () => {
     const groups = [group("a", "a1", "a2"), group("b", "b1")];
-    const normal = atlasModeFilter(groups, "normal", {});
-    expect(normal.groups).toBe(groups);
+    const batmanAll = atlasModeFilter(groups, "batman", {});
+    expect(batmanAll.groups).toBe(groups);
     const threads = [
       { environmentId: "e", projectId: "a2" },
       { environmentId: "e", projectId: "b1" },
     ];
-    expect(atlasVisibleThreads(threads, normal.hiddenRefs)).toBe(threads);
+    expect(atlasVisibleThreads(threads, batmanAll.hiddenRefs)).toBe(threads);
 
-    const batman = atlasModeFilter(groups, "batman", { b: { batman: true } });
-    expect(batman.groups.map((g) => g.projectKey)).toEqual(["b"]);
-    expect(atlasVisibleThreads(threads, batman.hiddenRefs)).toEqual([threads[1]]);
+    const normal = atlasModeFilter(groups, "normal", { b: { normal: true } });
+    expect(normal.groups.map((g) => g.projectKey)).toEqual(["b"]);
+    expect(atlasVisibleThreads(threads, normal.hiddenRefs)).toEqual([threads[1]]);
   });
 });
 
@@ -42,5 +42,5 @@ it("raccordé dans T3", () => {
   expect(read("../../components/settings/SettingsScopeNotice.tsx")).toContain(
     "withAtlasProjectModes(rows, choices)",
   );
-  expect(read("../apiUsage/AtlasApiUsage.tsx")).toContain('|| batman) && "invisible"');
+  expect(read("../apiUsage/AtlasApiUsage.tsx")).toContain('|| hiddenByMode) && "invisible"');
 });

@@ -5,12 +5,12 @@ export type AtlasProjectModes = {
   readonly [projectKey: string]: Partial<Record<AtlasMode, boolean | undefined>>;
 };
 
-// Par défaut un projet est affiché en mode normal et caché ailleurs : un projet nouveau ne fuit jamais en mode Batman.
+// Par défaut un projet est caché en mode normal (devant d'autres gens) et affiché en Batman : un projet nouveau ne fuit jamais en normal.
 export const atlasProjectShown = (
   modes: AtlasProjectModes,
   projectKey: string,
   mode: AtlasMode,
-): boolean => modes[projectKey]?.[mode] ?? mode === "normal";
+): boolean => modes[projectKey]?.[mode] ?? mode === "batman";
 
 const NO_HIDDEN: ReadonlySet<string> = new Set();
 const refKey = (ref: { environmentId: string; projectId: string }) =>

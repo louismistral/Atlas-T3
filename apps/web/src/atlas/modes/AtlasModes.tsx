@@ -29,7 +29,7 @@ const useAtlasMode = () =>
 const useAtlasProjectModes = () =>
   useLocalStorage("atlas:project-modes", NO_OVERRIDES, PROJECT_MODES_SCHEMA);
 
-export const useAtlasBatman = () => useAtlasMode()[0] === "batman";
+export const useAtlasNormalMode = () => useAtlasMode()[0] === "normal";
 
 export function useAtlasModeFilter<
   G extends {
@@ -51,8 +51,8 @@ function BatIcon(props: ComponentProps<"svg">) {
 }
 
 const MODE_UI: Record<AtlasMode | "larp", { icon: LucideIcon | typeof BatIcon; label: string }> = {
-  normal: { icon: EyeIcon, label: "Normal mode: projects shown by default" },
-  batman: { icon: BatIcon, label: "Batman mode: only the projects switched on for Batman" },
+  normal: { icon: EyeIcon, label: "Normal mode: only the projects switched on for Normal" },
+  batman: { icon: BatIcon, label: "Batman mode: projects shown by default" },
   larp: { icon: SwordsIcon, label: "Larp mode: coming later" },
 };
 
